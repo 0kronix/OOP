@@ -5,6 +5,7 @@
 #include <random>
 #include <dirent.h>
 #include <sys/stat.h>
+#include <sstream>
 
 class PGMImage {
 private:
@@ -12,15 +13,16 @@ private:
     std::vector<std::vector<int>> pixels;
 
 public:
+    int getWidth() const { return width; }
+    int getHeight() const { return height; }
+    int getMaxVal() const { return maxVal; }
     PGMImage() : width(0), height(0), maxVal(0) {}
     
-    // Конструктор копирования
     PGMImage(const PGMImage& other) 
         : width(other.width), height(other.height), maxVal(other.maxVal), 
           pixels(other.pixels) {
     }
     
-    // Оператор присваивания
     PGMImage& operator=(const PGMImage& other) {
         if (this != &other) {
             width = other.width;
@@ -32,20 +34,30 @@ public:
     }
 
     bool read(const std::string& filename) {
-        std::ifstream file(filename, std::ios::binary);
+        std::ifstream file(filename);
 
         std::string magic;
         file >> magic;
 
-        file >> width >> height >> maxVal;
+        std::string line;
+        while (std::getline(file, line)) {
+            if (line.empty()) continue;
+            
+            if (line[0] == '#') continue;
+            
+            std::stringstream ss(line);
+            if (ss >> width >> height) {
+                break;
+            }
+        }
+
+        file >> maxVal;
 
         pixels.resize(height, std::vector<int>(width));
 
-        if (magic == "P2") {
-            for (int i = 0; i < height; ++i) {
-                for (int j = 0; j < width; ++j) {
-                    file >> pixels[i][j];
-                }
+        for (int i = 0; i < height; ++i) {
+            for (int j = 0; j < width; ++j) {
+                file >> pixels[i][j]
             }
         }
 
@@ -173,10 +185,6 @@ public:
                 }
             }
         }
-        
-        std::cout << " | Size: " << width << "x" << height
-            << " | Total pixels: " << totalPixels
-            << " | Incorrect: " << incorrectPixels << std::endl;
 
         return (static_cast<double>(incorrectPixels) / totalPixels) * 100.0;
     }

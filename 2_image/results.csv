@@ -1,0 +1,16 @@
+Image;Noise percent;Inaccuracy percent
+img1.pgm;2;0.997489
+img1.pgm;5;2.27985
+img1.pgm;10;4.34347
+img2.pgm;2;1.75566
+img2.pgm;5;4.27504
+img2.pgm;10;8.31662
+img3.pgm;2;1.1881
+img3.pgm;5;2.74456
+img3.pgm;10;5.27007
+img4.pgm;2;1.27085
+img4.pgm;5;2.20332
+img4.pgm;10;3.70235
+img5.pgm;2;2.416
+img5.pgm;5;4.48686
+img5.pgm;10;7.85298
