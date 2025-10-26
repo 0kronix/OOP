@@ -75,6 +75,10 @@ public:
             data[i] = data[i] + other.data[i];
         }
     }
+
+    int getSize() const {
+        return size;
+    }
 };
 
 int main() {
