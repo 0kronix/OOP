@@ -25,12 +25,9 @@ public:
     }
 
     virtual void print() const {
-        cout << "Array elements: ";
-        for (int i = 0; i < size; ++i) {
-            cout << data[i];
-            if (i < size - 1) {
-                cout << ", ";
-            }
+        cout << "Array elements: " << data[0];
+        for (int i = 1; i < size; ++i) {
+            cout << " " << data[i];
         }
         cout << endl;
     }
@@ -90,7 +87,7 @@ public:
 
 class ArrTxt : public DynamicArray {
 public:
-    NewArray1(int size) : DynamicArray(size) {}
+    ArrTxt(int size) : DynamicArray(size) {}
     void print() const override {
         auto now = chrono::system_clock::now();
         time_t current_time = chrono::system_clock::to_time_t(now);
@@ -117,7 +114,7 @@ public:
 
 class ArrCSV : public DynamicArray {
 public:
-    NewArray2(int size) : DynamicArray(size) {}
+    ArrCSV(int size) : DynamicArray(size) {}
     void print() const override {
         auto now = chrono::system_clock::now();
         time_t current_time = chrono::system_clock::to_time_t(now);
