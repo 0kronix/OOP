@@ -88,7 +88,7 @@ public:
     }
 };
 
-class NewArray1 : public DynamicArray {
+class ArrTxt : public DynamicArray {
 public:
     NewArray1(int size) : DynamicArray(size) {}
     void print() const override {
@@ -115,7 +115,7 @@ public:
     }
 };
 
-class NewArray2 : public DynamicArray {
+class ArrCSV : public DynamicArray {
 public:
     NewArray2(int size) : DynamicArray(size) {}
     void print() const override {
@@ -147,8 +147,8 @@ int main() {
         DynamicArray* arrays[3];
         
         arrays[0] = new DynamicArray(10);
-        arrays[1] = new NewArray1(10);
-        arrays[2] = new NewArray2(10);
+        arrays[1] = new ArrTxt(10);
+        arrays[2] = new ArrCSV(10);
 
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 10; ++j) {
