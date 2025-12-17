@@ -9,6 +9,13 @@
 using namespace std;
 
 template<typename T>
+struct is_numeric {
+    static const bool value = 
+        std::is_integral<T>::value || 
+        std::is_floating_point<T>::value;
+};
+
+template<typename T>
 class DynamicArray {
 private:
     T* data;
@@ -24,6 +31,25 @@ public:
 
     ~DynamicArray() {
         delete[] data;
+    }
+
+    DynamicArray(const DynamicArray& other) : size(other.size) {
+        data = new T[size];
+        for (int i = 0; i < size; ++i) {
+            data[i] = other.data[i];
+        }
+    }
+
+    DynamicArray& operator=(const DynamicArray& other) {
+        if (this != &other) {
+            delete[] data;
+            size = other.size;
+            data = new T[size];
+            for (int i = 0; i < size; ++i) {
+                data[i] = other.data[i];
+            }
+        }
+        return *this;
     }
 
     virtual void print() const {
@@ -89,8 +115,22 @@ public:
         return *this;
     }
 
-    double calculateDistance(const DynamicArray& other) const {
-        throw bad_typeid();
+    virtual double calculateDistance(const DynamicArray& other) const {
+        if (!is_numeric<T>::value) {
+            throw bad_typeid();
+        }
+        
+        if (size != other.size) {
+            throw invalid_argument("Arrays must have the same size for distance calculation");
+        }
+        
+        double sum = 0.0;
+        for (int i = 0; i < size; ++i) {
+            double diff = static_cast<double>(data[i]) - static_cast<double>(other.data[i]);
+            sum += diff * diff;
+        }
+        
+        return sqrt(sum);
     }
 
     int getSize() const {
@@ -115,10 +155,12 @@ public:
 
 template<typename T>
 class NumericArray : public DynamicArray<T> {
+    static_assert(is_numeric<T>::value, "NumericArray requires a numeric type");
+    
 public:
     NumericArray(int arraySize) : DynamicArray<T>(arraySize) {}
     
-    void setValue(int index, const T& value) {
+    void setValue(int index, const T& value) override {
         if (index < 0 || index >= this->getSize()) {
             throw out_of_range("Index out of bounds");
         }
@@ -130,7 +172,7 @@ public:
         DynamicArray<T>::setValue(index, value);
     }
     
-    void pushBack(const T& value) {
+    void pushBack(const T& value) override {
         if (value < -100 || value > 100) {
             throw invalid_argument("Value must be between -100 and 100 inclusive");
         }
@@ -138,7 +180,7 @@ public:
         DynamicArray<T>::pushBack(value);
     }
     
-    double calculateDistance(const DynamicArray<T>& other) const {
+    double calculateDistance(const DynamicArray<T>& other) const override {
         if (this->getSize() != other.getSize()) {
             throw invalid_argument("Arrays must have the same size for distance calculation");
         }
@@ -157,27 +199,9 @@ typedef NumericArray<int> IntArray;
 typedef NumericArray<double> DoubleArray;
 typedef NumericArray<float> FloatArray;
 
-template<typename T>
-bool isNumericType() {
-    return false;
-}
-
-template<>
-bool isNumericType<int>() {
-    return true;
-}
-
-template<>
-bool isNumericType<double>() {
-    return true;
-}
-
-template<>
-bool isNumericType<float>() {
-    return true;
-}
-
 void demonstrateTemplateArray() {
+    cout << "=== Demonstrating Template Array ===" << endl;
+    
     IntArray intArr(3);
     try {
         intArr.setValue(0, 10);
@@ -213,6 +237,7 @@ void demonstrateTemplateArray() {
         charArr.setValue(3, 'D');
 
         charArr.setValue(0, 'Z');
+        cout << "Char array: " << charArr << endl;
     } catch (const exception& e) {
         cout << "Error: " << e.what() << endl;
     }
@@ -221,13 +246,17 @@ void demonstrateTemplateArray() {
     try {
         strArr.setValue(0, "Hello");
         strArr.setValue(1, "World");
-        cout << "Array: " << strArr << endl;
+        cout << "String array: " << strArr << endl;
     } catch (const exception& e) {
         cout << "Error: " << e.what() << endl;
     }
+    
+    cout << endl;
 }
 
 void demonstrateDistanceCalculation() {
+    cout << "=== Demonstrating Distance Calculation ===" << endl;
+    
     IntArray arr1(3);
     IntArray arr2(3);
     
@@ -241,7 +270,7 @@ void demonstrateDistanceCalculation() {
         arr2.setValue(2, 6);
         
         double distance = arr1.calculateDistance(arr2);
-        cout << "Euclidean distance: " << distance << endl;
+        cout << "Euclidean distance between int arrays: " << distance << endl;
     } catch (const exception& e) {
         cout << "Error: " << e.what() << endl;
     }
@@ -253,7 +282,7 @@ void demonstrateDistanceCalculation() {
         double distance = arr3.calculateDistance(arr4);
         cout << "Distance: " << distance << endl;
     } catch (const exception& e) {
-        cout << "Caught exception: " << e.what() << endl;
+        cout << "Correctly caught size mismatch: " << e.what() << endl;
     }
     
     DynamicArray<string> arr5(2);
@@ -269,26 +298,48 @@ void demonstrateDistanceCalculation() {
         double distance = arr5.calculateDistance(arr6);
         cout << "Distance: " << distance << endl;
     } catch (const bad_typeid& e) {
-        cout << "Caught bad_typeid: cannot calculate distance for non-numeric arrays" << endl;
+        cout << "Correctly caught bad_typeid: cannot calculate distance for non-numeric arrays" << endl;
     } catch (const exception& e) {
         cout << "Caught exception: " << e.what() << endl;
     }
     
-    DoubleArray arr7(2);
-    DoubleArray arr8(2);
+    DynamicArray<int> baseIntArr1(3);
+    DynamicArray<int> baseIntArr2(3);
     
     try {
-        arr7.setValue(0, 1.5);
-        arr7.setValue(1, 2.5);
+        baseIntArr1.setValue(0, 1);
+        baseIntArr1.setValue(1, 2);
+        baseIntArr1.setValue(2, 3);
         
-        arr8.setValue(0, 4.5);
-        arr8.setValue(1, 6.5);
+        baseIntArr2.setValue(0, 4);
+        baseIntArr2.setValue(1, 5);
+        baseIntArr2.setValue(2, 6);
         
-        double distance = arr7.calculateDistance(arr8);
-        cout << "Euclidean distance: " << distance << endl;
+        double distance = baseIntArr1.calculateDistance(baseIntArr2);
+        cout << "Distance from base DynamicArray<int>: " << distance << endl;
     } catch (const exception& e) {
         cout << "Error: " << e.what() << endl;
     }
+    
+    DynamicArray<string> baseStrArr1(2);
+    DynamicArray<string> baseStrArr2(2);
+    
+    try {
+        baseStrArr1.setValue(0, "Test");
+        baseStrArr1.setValue(1, "Array");
+        
+        baseStrArr2.setValue(0, "Another");
+        baseStrArr2.setValue(1, "Test");
+        
+        double distance = baseStrArr1.calculateDistance(baseStrArr2);
+        cout << "Distance: " << distance << endl;
+    } catch (const bad_typeid& e) {
+        cout << "Correctly caught bad_typeid for non-numeric base array" << endl;
+    } catch (const exception& e) {
+        cout << "Caught exception: " << e.what() << endl;
+    }
+    
+    cout << endl;
 }
 
 int main() {
@@ -296,21 +347,26 @@ int main() {
         demonstrateTemplateArray();
         demonstrateDistanceCalculation();
         
+        cout << "=== Additional Tests ===" << endl;
+        
         IntArray testArr(3);
         
         auto positiveCheck = [](int val) { return val > 0; };
         
         try {
             testArr.setValueWithCheck(0, 42, positiveCheck);
+            cout << "Successfully set positive value" << endl;
+            
             testArr.setValueWithCheck(1, -10, positiveCheck);
         } catch (const exception& e) {
-            cout << "Caught exception: " << e.what() << endl;
+            cout << "Caught exception for negative value: " << e.what() << endl;
         }
         
         FloatArray floatArr(3);
         floatArr.setValue(0, 1.1f);
         floatArr.setValue(1, 2.2f);
         floatArr.setValue(2, 3.3f);
+        cout << "Float array: " << floatArr << endl;
 
         struct Point {
             int x, y;
@@ -325,6 +381,7 @@ int main() {
         DynamicArray<Point> pointArr(2);
         pointArr.setValue(0, Point(1, 2));
         pointArr.setValue(1, Point(3, 4));
+        cout << "Point array: " << pointArr << endl;
         
         try {
             DynamicArray<Point> pointArr2(2);
